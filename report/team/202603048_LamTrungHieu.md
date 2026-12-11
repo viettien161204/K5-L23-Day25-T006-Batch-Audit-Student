@@ -1,0 +1,25 @@
+# Báo cáo cá nhân · Day 25 — Lâm Trung Hiếu
+
+Thông tin thành viên: Lâm Trung Hiếu · MSSV `202603048` · Mã vai `P5` · Nhóm `T006` (K5-L23).
+
+## Công việc đảm nhận và phát hiện thực tế trên CVAT
+
+Trong đội hình năm người của nhóm T006, tôi phụ trách theo dõi tiến độ các mốc giờ, hỗ trợ kiểm tra tên tệp và chuẩn bị 5 slide trình bày `ket-qua/present.pdf`, đồng thời trực tiếp nhận phần kiểm chứng hai lô sạch `lo2` và `lo5` trên CVAT. Làm lô sạch thực ra không hề nhàn như thoạt nghe, vì theo luật chấm nếu nhóm báo nhầm một lô sạch thành lỗi cả lô sẽ bị 0 điểm chẩn đoán lô đó và trừ thêm 1 điểm, còn nếu bỏ qua một lỗi hệ thống ẩn thì lại mất điểm quyết định.
+
+Khi tôi mở `lo2` và `lo5` trên CVAT để soi 6 box T4 và 18 box QC, kết quả thực tế khớp hoàn toàn với chẩn đoán `L-NONE` của script. Các xe gần trong hai lô này đều có mật độ điểm rất dày (từ 1.716 đến 2.577 điểm LiDAR), đáy hộp sát mặt đường trong khoảng dưới 0,2 m và khớp hướng trên camera. Tuy nhiên, càng soi kỹ vùng xa tôi càng thấy rõ giá trị của việc kết hợp ảnh camera thay vì chỉ nhìn điểm LiDAR. Ở `lo5` frame `s04f13`, box `p28` (`pp_id=948`, lớp `Car`, cách 28,6 m) chỉ chứa vỏn vẹn 2 điểm LiDAR trong khi xung quanh nó có tới 71 điểm mặt đường; mở ảnh camera trước-trái ra thì làn đường đó trống trơn, xác nhận chắc chắn đây là box ma `E6`, và box `p7` (`pp_id=235`) ngay bên cạnh cũng tương tự. Ngoài ra, tôi còn để ý một đặc điểm khá lạ của pre-label là ở mọi frame của `lo5` đều có một box `Car` nằm sát gốc tọa độ dưới 1,3 m (ví dụ `s04f13:p13`), tương tự `lo2` `s05f28:p26` (`Truck`), khả năng cao do điểm phản xạ gần thân xe thu dữ liệu gây ra.
+
+Để chất lượng hai lô bàn giao được tốt nhất, tôi đã chỉnh tay nhẹ trên CVAT các lỗi lẻ thực sự rõ ràng: ở `lo2` tôi sửa 6 box (trong đó đổi `s01f44:p26` từ `Cyclist` sang `Pedestrian`, hạ đáy và chỉnh kích thước 4 box, dời vị trí một chiếc `Truck` ở `s05f28:p27`) và xóa 1 box nằm ngoài 61 m (`s04f12:p1`); ở `lo5` tôi sửa 5 box lẻ và xóa 8 box ma đã xác nhận (gồm `s04f13:p28` và `p7`), đưa `lo2` còn 144 box (114 box trong 50 m) và `lo5` còn 174 box, rồi xuất tệp gửi về máy chung.
+
+## Ghi nhận theo phiếu cá nhân
+
+Với T1 (`s01f02`), điểm tôi rút ra để đưa vào slide là đường ranh giới khá sắc giữa nhóm box đáng tin (`pp_score ≥ 0,80`) và nhóm nhiễu (`< 0,45`). Ở vòng 1 đọc báo cáo cho `lo6`, mức nâng đáy hơn `+0,51 m` trên cả ba lớp đã chỉ rõ lỗi cảm biến/cao độ toàn lô `L-Z`. Ở vòng 2 trên `lo5`, hai box `s01f18:p26` và `s01f18:p13` đều đạt chuẩn, không có dấu hiệu lệch hệ thống. Ở vòng 3 khi xác minh lại `lo4` sau khi phóng `Car` `1,16× --keep-base`, hai box `s05f09:p19` và `s02f27:p9` đều nằm gọn trong Bảng 4.3 với số điểm LiDAR tăng gấp đôi đến gấp ba. Cảnh báo script mà tôi cho là nhầm trên `lo5` là việc lớp `Pedestrian` có tỉ lệ `E2` cao (70%), thực chất chỉ do mẫu quá ít (`n = 10`) và người đi bộ đứng trên lề cao khác nhau.
+
+Trường hợp khiến tôi đổi ý rõ rệt nhất để đưa lên Slide 4 là box `s01f44:p34` (lớp `Cyclist`, vị trí `+40,3; -12,3 m`) ở `lo2`: mới nhìn số liệu tôi nghi là box ma vì chiều dài chỉ 1,0 m và chỉ có 12 điểm LiDAR bên trong, nhưng khi mở ảnh camera ra thì thấy rõ có một người đang đạp xe thật phía sau hàng rào cây bên phải, bị che khuất nửa thân dưới. Nhờ kiểm camera, tôi không xóa nhầm mà giữ nguyên và ghi nhận đúng là lỗi kích thước bị cắt cụt nhẹ (`E3`) do che khuất.
+
+## Exit ticket
+
+1. Lỗi một box là sai lệch mang tính cá biệt trên từng đối tượng đơn lẻ (chẳng hạn một box ma `E6` ở `lo5 s04f13:p28` hay một chiếc xe đạp bị hàng rào che khuất `E3` ở `lo2 s01f44:p34`), còn lỗi cả lô là sai số có tính hệ thống lặp lại giống nhau trên cả một lớp hoặc cả lô. Lấy ví dụ mã `L-Z` ở `lo6` mà tôi đọc ở vòng 1: trung vị độ lệch đáy `base - ground_z` đạt `+0,518 m` trên 128 `Car` (`71,1%` dính `E2`) và `+0,555 m` trên 59 `Cyclist` (`67,8%` dính `E2`), cao gấp nhiều lần mức `+0,03` đến `+0,14 m` của hai lô sạch `lo2` và `lo5` nên người khác chỉ cần đo lại cùng công thức là xác minh được ngay.
+
+2. Để quyết định giữ hay hoàn tác một phép sửa, nhóm dựa trên hai điều kiện: chỉ số định lượng trên báo cáo sau sửa phải cải thiện đáng kể mà không làm hỏng các chỉ số khác, và việc mở đối chiếu trực tiếp trên ít nhất hai box khác chưa từng xem ở bước chẩn đoán phải cho thấy box khớp tốt hơn với đám điểm LiDAR và ảnh camera. Chẳng hạn khi tôi xác minh vòng 3 cho `lo4` sau lệnh `--scale-l/w/h 1.16 --keep-base`, tỉ lệ `Car` nằm trong Bảng 4.3 tăng từ `0%` lên `53%` (cờ `E3` giảm từ `35,6%` xuống `0,7%`), đồng thời hai box kiểm độc lập `s05f09:p19` và `s02f27:p9` đều tăng mạnh số điểm LiDAR bên trong (`207 → 658` và `376 → 751` điểm) mà đáy hộp vẫn giữ sát mặt đất (`+0,02 m` và `+0,13 m`).
+
+3. Nếu một lô sau khi sửa chỉ còn 7 box đủ điều kiện QC trong bán kính 50 m (chưa đạt mức tối thiểu 8 box), nhóm phải chọn quyết định `Hold` và giữ `Hold` cho đến khi nộp bài, tiến hành kiểm đủ cả 7 box đó (bù số thiếu sang lô khác cho đủ 60 box), và ghi rõ lý do vào trường `qc_shortfall` của lô đó trong tệp `ket-qua/diagnosis.json`.

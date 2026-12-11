@@ -1,8 +1,34 @@
-
 # Báo cáo nhóm · Day 25
 
-- Mã nhóm và level
-- Phân công trong [TEAM.md](../../TEAM.md)
-- Bảng 6 batch: chẩn đoán ban đầu, phép sửa giữ lại, kết quả QC, quyết định
-- Dẫn chứng trong [thư mục bài nộp](../../ket-qua/)
-- Kết luận sau phản biện và điều nhóm bỏ sót
+Nhóm T006 (lớp K5-L23) thực hiện bài kiểm định sáu lô pre-label 3D (`lo1` đến `lo6`) với tổng cộng 1.060 box trong bán kính 50 m và ngân sách 40 lượt mở box trên CVAT. Khác với Day 24 khi cả nhóm chỉnh sửa từng hộp một, mục tiêu của buổi hôm nay là phát hiện nhanh các lỗi mang tính hệ thống lặp trên cả lô hoặc cả một lớp vật thể, sửa hàng loạt bằng phép biến đổi hình học, sau đó mới rà soát lại những điểm nhiễu còn sót và nghiệm thu bằng mẫu QC 60 box.
+
+## Phân công và cách phối hợp
+
+Chi tiết danh sách năm thành viên (MSSV, mã vai P1 đến P5 và lịch xoay vòng ba lượt ở chặng T4) được ghi đầy đủ trong [TEAM.md](../../TEAM.md). Trên thực tế triển khai, Tiến (P1) giữ máy chung chứa đủ sáu lô để chạy script, rút mẫu QC và trực tiếp rà soát `lo6`; Lâm Anh (P2) phụ trách phần kế hoạch, khung mã lỗi và kiểm chứng `lo1`; Thanh Tùng (P3) giữ nhật ký, báo cáo lỗi model và rà soát `lo3` (đặc biệt là đối chiếu hướng trên bảy ảnh camera); Minh Đức (P4) phụ trách điều phối mẫu QC 60 box và kiểm chứng `lo4`; còn Trung Hiếu (P5) lo phần kiểm tra chéo hai lô sạch `lo2`, `lo5` cũng như tổng hợp tiến độ và slide trình bày.
+
+Trước khi bắt đầu kiểm sáu lô mới, nhóm đo lại mốc đối chiếu ở chặng T1 trên frame `s01f02` của Day 24 (tổng hợp trong [prelabel_report.md](../../ket-qua/prelabel_report.md)). So với việc vẽ mới hoàn toàn 23 box (tốn 23 công), việc sửa từ pre-label PointPillars tốn 6,7 công ở vòng đầu và 7,7 công tới bản Day 24 v1, tức là tiết kiệm khoảng 66,5%. Kết quả này cho thấy pre-label rất đáng tin với các xe con ở gần có điểm tin cậy cao (từ 0,80 trở lên), nhưng gần như chắc chắn chứa nhiều nhiễu ở ngưỡng dưới 0,45 và hay bỏ sót xe buýt hoặc người đi bộ.
+
+## Tổng hợp kết quả trên sáu lô
+
+Sau khi chốt kế hoạch và đẩy [audit_plan.md](../../ket-qua/audit_plan.md) trước mốc giờ quy định, nhóm mở rộng [src/batch_checks.py](../../src/batch_checks.py) thêm năm quy tắc cấp lô đo độ cao so với mặt đất cục bộ (`ctx.ground_z`), kích thước so với Bảng 4.3, độ lệch tâm cụm điểm LiDAR kết hợp kiểm chứng mức tăng điểm khi dịch ngược, tỉ lệ Cyclist ngược hướng so với xe con song song trong bán kính 8 m, và tỉ lệ các mã lỗi E. Khi chạy script trên sáu lô gốc ([batch_report.json](../../ket-qua/batch_report.json)), bốn lô bật cảnh báo rõ rệt là `lo1` (`L-XY`), `lo3` (`L-YAW`), `lo4` (`L-SIZE`) và `lo6` (`L-Z`), trong khi `lo2` và `lo5` trả về `L-NONE`.
+
+Ở chặng T4, nhóm dùng 26 trong tổng số 40 lượt mở box ([audit_log.csv](../../ket-qua/audit_log.csv), còn dư 14 lượt) để xác minh các cảnh báo trước và sau khi chạy `scripts/fix_lot.py`. Sau phép sửa toàn lô bằng script, tổng số cờ lỗi từng box đã giảm từ 516 xuống 395 và cả sáu lô đều hết cảnh báo cấp lô. Tuy nhiên, trong quá trình cả năm thành viên mở CVAT đối chiếu với ảnh camera, nhóm nhận thấy các lô dùng PointPillars còn khá nhiều box rác điểm tin cậy thấp (trung vị khoảng 0,34 đến 0,40, chủ yếu bám vào cây cối, hàng rào hoặc mép tường), kèm theo một số xe bị model bỏ sót hoặc quay ngược đầu lẻ. Nhóm quyết định rà soát lọc bỏ các box rác này, bổ sung 12 xe thiếu ở `lo3` và `lo6`, đồng thời tinh chỉnh một vài box lẻ trên `lo2` và `lo5`. Sau bước làm sạch này, tổng cờ box trên [batch_report_sau_sua.json](../../ket-qua/batch_report_sau_sua.json) giảm sâu xuống còn 125 cờ và độ dài cũng như cao độ đáy trung vị của `Car` trên mọi lô đều về sát chuẩn VF.
+
+| Lô | Chẩn đoán ban đầu | Phép sửa giữ lại | Kết quả QC (60 box) | Quyết định cuối |
+|---|---|---|---|---|
+| lo1 | L-XY toàn lô (nguyên nhân: cảm biến) | Dịch ngang `dx = -0,4 m`, `dy = +0,35 m`; lọc 162 box rác và chỉnh 5 box trên CVAT (`lo1_fixed.json`) | 10/10 box đạt (0 nặng, 0 chính, 1 nhẹ) | Release |
+| lo2 | L-NONE (lô sạch, không có `pp_score`) | Tinh chỉnh 6 box lẻ và xóa 1 box ngoài 50 m (`lo2_fixed.json`) | 10/10 box đạt (0 nặng, 0 chính, 2 nhẹ) | Release |
+| lo3 | L-YAW trên lớp Cyclist (nguyên nhân: quy trình) | Xoay Cyclist `dyaw = +π`; giữ 21 Cyclist đúng hướng, xóa 110 box rác, thêm 9 xe thiếu và chỉnh 8 box (`lo3_fixed.json`) | 12/12 box đạt (0 nặng, 0 chính, 1 nhẹ) | Release |
+| lo4 | L-SIZE trên lớp Car (nguyên nhân: model) | Phóng Car `1,16×` kèm `--keep-base`; xóa 85 box rác và chỉnh 4 box (`lo4_fixed.json`) | 9/9 box đạt (0 nặng, 0 chính) | Release |
+| lo5 | L-NONE (lô sạch, có lỗi lẻ vùng xa) | Xóa 8 box ma đã xác nhận trên camera và chỉnh 5 box lẻ (`lo5_fixed.json`) | 10/10 box đạt (0 nặng, 0 chính, 2 nhẹ) | Release |
+| lo6 | L-Z toàn lô (nguyên nhân: cảm biến) | Hạ độ cao `dz = -0,45 m`; xóa 124 box rác, thêm 3 xe thiếu và chỉnh 7 box trên Job 78 (`lo6_fixed.json`) | 9/9 box đạt (0 nặng, 0 chính, 1 nhẹ) | Release |
+
+## Dẫn chứng trong thư mục bài nộp
+
+Toàn bộ bằng chứng dạng văn bản, mã nguồn và số liệu nhãn được lưu tại [thư mục bài nộp](../../ket-qua/). Cụ thể, phần đối chiếu chi phí pre-label nằm ở [prelabel_report.md](../../ket-qua/prelabel_report.md), kế hoạch và ngân sách ở [audit_plan.md](../../ket-qua/audit_plan.md), giải thích quy tắc và cảnh báo nhầm của script ở [script_note.md](../../ket-qua/script_note.md), nhật ký mở box và sửa lô ở [audit_log.csv](../../ket-qua/audit_log.csv) và [fix_log.csv](../../ket-qua/fix_log.csv). Phần phân tích lỗi model theo khoảng cách cùng năm phiếu lỗi chi tiết nằm tại [model_defect_report.md](../../ket-qua/model_defect_report.md) và thư mục [tickets](../../ket-qua/tickets/). Mẫu QC rút bằng `random.seed("T006")` và căn cứ quyết định sáu lô được lưu tại [qc.csv](../../ket-qua/qc.csv), [decision.md](../../ket-qua/decision.md) và [diagnosis.json](../../ket-qua/diagnosis.json). Các slide tóm tắt phục vụ phản biện nằm ở [present.pdf](../../ket-qua/present.pdf).
+
+## Nhìn lại sau phản biện và điều nhóm bỏ sót
+
+Điều khiến cả nhóm thấm thía nhất trong buổi thực hành là không thể tin hoàn toàn vào một con số thống kê đơn lẻ hay vào đầu ra thô của model. Ở bước viết script, bản starter chỉ so đáy box với hằng số tham chiếu đã báo nhầm tới ba lô bình thường vì bỏ qua độ dốc và lề đường cục bộ; ngay cả khi dùng `ground_z`, các xe máy đỗ trên vỉa hè ở `lo1` vẫn suýt kích hoạt cảnh báo nhầm nếu đặt ngưỡng quá nhạy. Ngược lại, ở `lo2`, một box Cyclist rất ngắn và ít điểm (`s01f44:p34`) tưởng chừng là box ma nhưng khi mở ảnh camera mới thấy đó là người đạp xe thật bị hàng rào cây che nửa thân dưới.
+
+Một điểm nữa nhóm tự nhìn nhận còn bỏ sót là việc kiểm tra toàn diện lỗi thiếu box (`E5`) và các vật thể ngoài phạm vi 50 m. Do script chỉ đánh giá được trên các box có sẵn, những xe bị PointPillars bỏ qua hoàn toàn chỉ lộ ra khi từng thành viên quét kỹ trên CVAT, nên không loại trừ khả năng ở một vài góc khuất xa 35 đến 50 m vẫn còn vật thể nhỏ chưa được rà hết. Ngoài ra, cả sáu lô đều có quyết định cuối là Release dựa trên phiên bản sau khi đã sửa sạch; nếu sau phiên công bố đáp án T7 và phản biện T8 có bằng chứng mới cho thấy lô nào vẫn còn lỗi hệ thống, nhóm sẽ ghi nhận bổ sung vào tệp `verdict_revised.json` mà không sửa đổi `diagnosis.json` đã khóa.
