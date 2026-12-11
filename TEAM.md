@@ -1,7 +1,7 @@
 # TEAM · Day 25
 
-- Mã nhóm:
-- Lớp:
+- Mã nhóm: T006
+- Lớp: K5-L23
 
 Mỗi người có một mã vai `P1` … `P5`; dùng đúng mã này trong mọi nhật ký. T4 có 3 vòng, sau mỗi vòng lô chuyển sang người kế tiếp, nên mỗi lô qua 3 người. `lo1` … `lo6` trong bảng là 6 lô; số lô trong ô là lô bạn phụ trách ở vòng đó.
 
@@ -11,7 +11,11 @@ Mỗi người một dòng. Giữ nguyên cột MSSV vì `labkit` đối chiếu
 
 | MSSV | Họ và tên | Mã vai | Phần việc |
 | --- | --- | --- | --- |
-| | | | |
+| 202603140 | Nguyễn Viết Tiến | P1 | Phụ trách script (`batch_checks.py`, `fix_lot.py`), máy chung chạy 6 lô, tổng hợp kỹ thuật |
+| 202603029 | Phạm Lâm Anh | P2 | Phụ trách hướng dẫn: kế hoạch (`audit_plan.md`), mã lỗi, luật quyết định, nguyên nhân gốc |
+| 202603159 | Phạm Thanh Tùng | P3 | Phụ trách nhật ký: `audit_log.csv`, `fix_log.csv`, ngân sách 40 lượt, báo cáo lỗi model và phiếu lỗi |
+| 202603059 | Nguyễn Minh Đức | P4 | Phụ trách QC: rút mẫu & kiểm QC ≥ 60 box, `qc.csv`, `decision.md`, `diagnosis.json` |
+| 202603048 | Lâm Trung Hiếu | P5 | Thành viên thứ 5: nhắc giờ, đổi vòng T4, kiểm tên tệp `labkit`, slide `present.pdf` |
 
 ## Chia vòng
 
@@ -41,10 +45,10 @@ Mỗi người một dòng. Giữ nguyên cột MSSV vì `labkit` đối chiếu
 
 | Vai trò | Thành viên |
 | --- | --- |
-| Phụ trách hướng dẫn: kế hoạch, mã lỗi, luật quyết định, nguyên nhân gốc | |
-| Phụ trách script: `batch_checks.py`, `fix_lot.py` | |
-| Phụ trách nhật ký: nhật ký mở box và sửa, ngân sách, báo cáo lỗi model, phiếu lỗi | |
-| Phụ trách QC: QC ≥ 60 box, `qc.csv`, `decision.md` | |
-| Thành viên thứ 5: nhắc giờ, đổi vòng, tên tệp, slide | |
+| Phụ trách hướng dẫn: kế hoạch, mã lỗi, luật quyết định, nguyên nhân gốc | P2 · Phạm Lâm Anh |
+| Phụ trách script: `batch_checks.py`, `fix_lot.py` | P1 · Nguyễn Viết Tiến |
+| Phụ trách nhật ký: nhật ký mở box và sửa, ngân sách, báo cáo lỗi model, phiếu lỗi | P3 · Phạm Thanh Tùng |
+| Phụ trách QC: QC ≥ 60 box, `qc.csv`, `decision.md` | P4 · Nguyễn Minh Đức |
+| Thành viên thứ 5: nhắc giờ, đổi vòng, tên tệp, slide | P5 · Lâm Trung Hiếu |
 
 Làm lô nào thì ngồi máy giữ task của lô đó; máy chung giữ đủ 6 lô (xem [RULES](RULES.md)). Mỗi người ghi một quyết định mình đã đổi sau khi mở box, đưa vào slide 4.

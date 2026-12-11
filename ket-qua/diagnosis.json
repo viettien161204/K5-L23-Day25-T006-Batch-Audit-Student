@@ -1,0 +1,83 @@
+{
+  "group": "T006",
+  "lots": {
+    "lo1": {
+      "flag": true,
+      "type": "L-XY",
+      "scope": "toan_lo",
+      "fix": {
+        "dx": -0.4,
+        "dy": 0.35
+      },
+      "evidence": "batch_rule_xy: Cyclist med_dx_dy=(+0.212,-0.239), offset=0.319 m, dich nguoc tang +72.2% diem Cyclist va +44.6% diem Car; sau sua script + P2 loc 162 box rac diem thap (med score 0.34) va xoay 3 Car tren CVAT: con 58 box sach (Car l=4.34 m, in43=75%, base=-1.71 m), batch_report_sau_sua=L-NONE, QC 10/10 dat",
+      "verdict": "Release",
+      "root_cause": "cảm biến",
+      "opened": 5,
+      "final_file": "lo1_fixed.json"
+    },
+    "lo2": {
+      "flag": false,
+      "type": "L-NONE",
+      "scope": "",
+      "fix": {},
+      "evidence": "khong co loi ca lo (Car 4.39x1.83x1.56 m, base-gz=+0.079 m, E6=0%, Cyclist khop huong Car 3/3); P5 kiem CVAT xac nhan 3 box T4 OK, sua tay 6 box le (doi s01f44:p26 Cyclist->Pedestrian) va xoa 1 box >50m, QC 10/10 dat",
+      "verdict": "Release",
+      "root_cause": "model",
+      "opened": 3,
+      "final_file": "lo2_fixed.json"
+    },
+    "lo3": {
+      "flag": true,
+      "type": "L-YAW",
+      "scope": "Cyclist",
+      "fix": {
+        "dyaw": 3.141593
+      },
+      "evidence": "batch_rule_yaw: 7/10 (70%) cap Cyclist-Car song song <=8m nguoc >135 deg (rev_all=41.2%); sau xoay +pi + P3 xac nhan tren CVAT giu 21 Cyclist dung huong, xoa 110 box rac (med score 0.38), them 9 xe thieu (101-1005 pts) va sua 8 box: con 82 box sach (Car in43=71%, rev_rate=0%), batch_report_sau_sua=L-NONE, QC 12/12 dat",
+      "verdict": "Release",
+      "root_cause": "quy trình",
+      "opened": 5,
+      "final_file": "lo3_fixed.json"
+    },
+    "lo4": {
+      "flag": true,
+      "type": "L-SIZE",
+      "scope": "Car",
+      "fix": {
+        "scale_l": 1.16,
+        "scale_w": 1.16,
+        "scale_h": 1.16,
+        "keep_base": true
+      },
+      "evidence": "batch_rule_size: Car (n=135) trung vi 3.54x1.49x1.27 m, 0% trong Bang 4.3, E3=35.6% (co nho ~0.86x); sau sua scale 1.16 --keep-base + P4 loc 85 box rac (med score 0.40) va sua 4 box tren CVAT: con 85 box sach (Car 4.26x1.78x1.50 m, in43=77%, base=-1.71 m), batch_report_sau_sua=L-NONE, QC 9/9 dat",
+      "verdict": "Release",
+      "root_cause": "model",
+      "opened": 5,
+      "final_file": "lo4_fixed.json"
+    },
+    "lo5": {
+      "flag": false,
+      "type": "L-NONE",
+      "scope": "",
+      "fix": {},
+      "evidence": "khong co loi ca lo (Car in43=69%, base-gz=+0.143 m, E3=0%; Cyclist base-gz=+0.026 m); P5 kiem CVAT + camera xac nhan 3 box T4 OK, xoa 8 box ma (med=2 pts, gom s04f13:p28 pp_id=948 va p7) va sua 5 box le: con 174 box sach, QC 10/10 dat",
+      "verdict": "Release",
+      "root_cause": "model",
+      "opened": 3,
+      "final_file": "lo5_fixed.json"
+    },
+    "lo6": {
+      "flag": true,
+      "type": "L-Z",
+      "scope": "toan_lo",
+      "fix": {
+        "dz": -0.45
+      },
+      "evidence": "batch_rule_base: toan lo bay cao (Car base=-1.23 m, base-gz=+0.518 m, E2=71.1%; Cyclist base-gz=+0.555 m, E2=67.8%); sau sua dz=-0.45 + P1 kiem Job 78 CVAT xoa 124 box rac (med score 0.38), them 3 xe thieu (157-2389 pts) va sua 7 box: con 71 box sach (Car l=4.17 m, in43=63%, base=-1.71 m), batch_report_sau_sua=L-NONE, QC 9/9 dat",
+      "verdict": "Release",
+      "root_cause": "cảm biến",
+      "opened": 5,
+      "final_file": "lo6_fixed.json"
+    }
+  }
+}
